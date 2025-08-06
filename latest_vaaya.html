@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Banjara Marriage Checker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #f2e8cf, #deaaff);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 25px;
+      color: #5f3dc4;
+    }
+
+    label {
+      font-weight: 600;
+      margin-top: 15px;
+      display: block;
+      color: #444;
+    }
+
+    input[list] {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #7b2cbf;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #5a189a;
+    }
+
+    dialog {
+      border: none;
+      border-radius: 12px;
+      padding: 25px;
+      max-width: 400px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      font-size: 18px;
+      text-align: center;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .result-message {
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .made-by {
+      font-size: 12px;
+      margin-top: 20px;
+      text-align: center;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="title">Banjara Marriage Checker</div>
+
+    <label for="boyGotram">Boy's Gotram</label>
+    <input list="gotrams" id="boyGotram" name="boyGotram" placeholder="Start typing...">
+
+    <label for="girlGotram">Girl's Gotram</label>
+    <input list="gotrams" id="girlGotram" name="girlGotram" placeholder="Start typing...">
+
+    <datalist id="gotrams"></datalist>
+
+    <button onclick="checkMarriage()">Check Eligibility</button>
+
+    <div class="made-by">Made by Bhukya Ram Kumar Naik</div>
+  </div>
+
+  <dialog id="resultDialog">
+    <div class="result-message" id="resultText"></div>
+    <button onclick="document.getElementById('resultDialog').close()">Close</button>
+  </dialog>
+
+  <script>
+    const gotramGroups = {
+      bhukya: ["Bhukya","Ramavath", "Karamtoth", "Khola", "Kethavath", "Rathlavath", "Megavath", "Marjoth", "Khilavath", "Raajavath", "Kodavath", "Devasoth", "Khatroth", "Pathlavath", "Dungavath", "Bhilavath", "Khanavath", "Sotki", "Ranavath", "Sangavath", "Aaloth", "Kumavath", "Degavath", "Jhendavath", "Dhalavath", "Pithavath", "Depavath", "Nenavath"],
+      banoth: ["Dhanavath", "Roopavath", "Dheeravath", "Dharamsoth", "Kunthavath", "Jatoth", "Aadoth", "Saabdosoth", "Padmavath", "Munsavath", "Paanavath", "Bhojavath", "Banoth", "Maadavath", "Laapuri", "Nagaara", "Pangoth", "Kamaavath"],
+      vadthiya: ["Maloth", "Vadthiya", "Tejavath", "Guguloth", "Dharavath", "Lakavath", "Barmavath", "Nunavath", "Lunavath", "Ajmeera", "Porika", "Tepavath", "Bharoth", "Vundavath", "Halavath", "Boda", "Kunsoth", "Gangavath", "Salavath", "Jaloth", "Sejavath", "Thuvar", "Pemavath", "Dungroth", "Harkvath", "Theravath", "Chengavath", "Goram", "Mohandas", "Jaith", "Bagavandas", "Poosnamal", "Lalavath", "Jaijigiri", "Merajoth", "Padya", "Jejavath", "Khannavath", "Dhenapadiya", "Harjipadiya", "Nangoth", "Rudavath", "Kharpathi", "Doongriya", "Ramnya", "Parpathani", "Hajavath", "Rathnavath", "Dasavath", "Badavath", "Hannavath", "Jadiya"],
+      mood: ["Mudavath", "Lavdya", "Keloth", "Sabavath", "Palthya", "Korra"],
+      vislavath: ["Eslavath", "Banni", "Jarpula", "Vankudoth", "Amgoth", "Nunsavath", "Injravath", "Chalavath", "Loka", "Mujvaani", "Ivaath", "Tharbani"]
+    };
+
+    const allGotrams = Object.values(gotramGroups).flat().sort();
+    const datalist = document.getElementById("gotrams");
+    allGotrams.forEach(g => {
+      const option = document.createElement("option");
+      option.value = g;
+      datalist.appendChild(option);
+    });
+
+    function getGotramGroup(name) {
+      name = name.trim().toLowerCase();
+      for (const [group, gotrams] of Object.entries(gotramGroups)) {
+        if (gotrams.some(g => g.toLowerCase() === name)) {
+          return group;
+        }
+      }
+      return null;
+    }
+
+    function checkMarriage() {
+      const boy = document.getElementById("boyGotram").value;
+      const girl = document.getElementById("girlGotram").value;
+      const resultText = document.getElementById("resultText");
+
+      const boyGroup = getGotramGroup(boy);
+      const girlGroup = getGotramGroup(girl);
+
+      let message = "";
+      if (!boyGroup || !girlGroup) {
+        message = "Invalid Gotram(s)";
+      } else if (
+        boyGroup === girlGroup ||
+        (boyGroup === "bhukya" && girlGroup === "banoth") ||
+        (boyGroup === "banoth" && girlGroup === "bhukya")
+      ) {
+        message = "✈️ Vaaya karmat bhiyaa/bai..ek jath chooo..";
+      } else {
+        message = "✅ Vaaya karla bhiyaa/bai.. Made by Bhukya Ram Kumar Naik";
+      }
+
+      resultText.textContent = message;
+      document.getElementById("resultDialog").showModal();
+    }
+  </script>
+
+</body>
+</html>
